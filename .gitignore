@@ -1,0 +1,70 @@
+# Python cache / build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter / notebooks
+.ipynb_checkpoints/
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Logs
+*.log
+logs/
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Project outputs
+output/
+outputs/
+results/
+seg_results/
+unc_results/
+
+# Local datasets and generated prompt tables
+data/
+*.xlsx
+
+# Checkpoints / pretrained weights
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+
+# Temporary images / masks / archives
+*.png.tmp
+*.jpg.tmp
+*.jpeg.tmp
+*.bmp.tmp
+*.tif.tmp
+*.tiff.tmp
+*.zip
+*.tar
+*.gz
+
+# Optional: keep folder structure but ignore contents
+# !data/.gitkeep
+# !output/.gitkeep
