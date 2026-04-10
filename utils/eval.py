@@ -7,14 +7,34 @@ from SurfaceDice import compute_surface_distances, compute_surface_dice_at_toler
                         compute_dice_coefficient
 from tqdm import tqdm
 import argparse
+import logging
 from main_utils import load_cfg_from_cfg_file
 join = os.path.join
 basename = os.path.basename
 
+def setup_logger(log_path):
+    logger = logging.getLogger("eval_logger")
+    logger.setLevel(logging.INFO)
+    logger.handlers.clear()
+    logger.propagate = False
+
+    formatter = logging.Formatter('%(message)s')
+
+    file_handler = logging.FileHandler(log_path, encoding='UTF-8')
+    file_handler.setLevel(logging.INFO)
+    file_handler.setFormatter(formatter)
+
+    logger.addHandler(file_handler)
+    return logger
+
+def print_and_log(logger, msg):
+    print(msg)
+    logger.info(msg)
+
 # Argument parser
 def get_arguments():
     parser = argparse.ArgumentParser()
-    
+
     parser.add_argument(
     "--config-file",
     required=True,
@@ -41,13 +61,13 @@ def get_arguments():
         type=int, 
         default=100, 
         help="Percentage of data to use.")
-    
+
     parser.add_argument(
         "--output-dir", 
         type=str,
         default="", 
         help="output directory")
-    
+
     parser.add_argument(
             "opts",
             default=None,
@@ -75,8 +95,12 @@ cfg.DATASET.NAME = cfg.DATASET.NAME+f"_{cfg.data_percentage}" if cfg.data_percen
 seg_path = os.path.join(cfg.output_dir, cfg.DATASET.NAME, "seg_results", 
                         f"seed{cfg.seed}", results_name + f"_Prompt-{cfg.prompt_design}")
 
-save_path = os.path.join(cfg.output_dir, cfg.DATASET.NAME, f"seg_results", 
-                        f"seed{cfg.seed}", "test_" + f"Prompt-{cfg.prompt_design}.csv")
+save_dir = os.path.join(cfg.output_dir, cfg.DATASET.NAME, "seg_results", f"seed{cfg.seed}")
+os.makedirs(save_dir, exist_ok=True)
+
+save_path = os.path.join(save_dir, "test_" + f"Prompt-{cfg.prompt_design}.csv")
+log_path = os.path.join(save_dir, "eval_" + f"Prompt-{cfg.prompt_design}.log")
+logger = setup_logger(log_path)
 
 # Get list of GT and SEG files (allow multiple extensions)
 valid_exts = {".png", ".bmp", ".jpg", ".jpeg", ".tif", ".tiff"}
@@ -89,7 +113,7 @@ seg_files = {strip_ext(f): f for f in os.listdir(seg_path) if os.path.splitext(f
 
 # Take intersection of names present in both
 common_names = sorted(set(gt_files.keys()) & set(seg_files.keys()))
-print(f"Found {len(common_names)} matching files")
+print_and_log(logger, f"Found {len(common_names)} matching files")
 
 # Build list of matching pairs
 filenames = [(gt_files[name], seg_files[name]) for name in common_names]
@@ -165,7 +189,7 @@ dataframe.to_csv(save_path, index=False)
 case_avg_DSC = dataframe['DSC'].mean()
 case_avg_NSD = dataframe['NSD'].mean()
 
-print(20 * '>')
-print(f'Average DSC for {basename(seg_path)} {cfg.DATASET.NAME}: {case_avg_DSC * 100:.2f}%')
-print(f'Average NSD for {basename(seg_path)} {cfg.DATASET.NAME}: {case_avg_NSD * 100:.2f}%')
-print(20 * '<')
+print_and_log(logger, 20 * '>')
+print_and_log(logger, f'Average DSC for {basename(seg_path)} {cfg.DATASET.NAME}: {case_avg_DSC * 100:.2f}%')
+print_and_log(logger, f'Average NSD for {basename(seg_path)} {cfg.DATASET.NAME}: {case_avg_NSD * 100:.2f}%')
+print_and_log(logger, 20 * '<')
